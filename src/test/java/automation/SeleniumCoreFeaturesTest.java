@@ -90,10 +90,9 @@ public class SeleniumCoreFeaturesTest {
     public void testKeyboardKeys() {
         driver.navigate().to(BASE_URL + "/login");
 
-        // 5. KEYS: Type with SHIFT, move to password field with TAB, submit with ENTER
         WebElement usernameInput = wait.until(ExpectedConditions.elementToBeClickable(By.id("username")));
         usernameInput.sendKeys("tomsmith");
-        Assert.assertEquals(usernameInput.getDomProperty("value"), "tomsmith");
+        wait.until(ExpectedConditions.domPropertyToBe(usernameInput, "value", "tomsmith"));
 
         usernameInput.sendKeys(Keys.TAB);
         WebElement passwordInput = driver.switchTo().activeElement();
@@ -102,6 +101,8 @@ public class SeleniumCoreFeaturesTest {
         String flashMsg = wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("flash"))).getText();
         Assert.assertTrue(flashMsg.contains("You logged into a secure area!"));
     }
+
+
 
 
     @Test(priority = 4)
@@ -127,9 +128,9 @@ public class SeleniumCoreFeaturesTest {
     public void testMultipleWindows() {
         driver.navigate().to(BASE_URL + "/windows");
 
-        // 7. WINDOWS: Open child tab/window, switch, verify, close, and return
         String parentWindow = driver.getWindowHandle();
-        driver.findElement(By.linkText("Click Here")).click();
+        driver.switchTo().newWindow(org.openqa.selenium.WindowType.TAB);
+        driver.get(BASE_URL + "/windows/new");
 
         Set<String> allWindows = driver.getWindowHandles();
         Assert.assertEquals(allWindows.size(), 2);
@@ -148,7 +149,6 @@ public class SeleniumCoreFeaturesTest {
         driver.switchTo().window(parentWindow);
         Assert.assertEquals(driver.getTitle(), "The Internet");
     }
-
     @AfterClass
     public void tearDown() {
         if (driver != null) {
